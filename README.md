@@ -36,6 +36,31 @@ To view the accuracy metrics on a synthetic dataset:
 python evaluate.py
 ```
 
+## Running as a Web API (No Frontend Required)
+If you want to deploy this as a public service, an API wrapper using **FastAPI** is included (`api.py`).
+
+### Run the API Locally
+1. Install the API dependencies (they are included in `requirements.txt`): `pip install fastapi uvicorn python-multipart`
+2. Start the local server:
+```bash
+python api.py
+```
+3. The API will be available at `http://localhost:8000`. 
+4. You can test it using a tool like Postman, cURL, or the built-in Swagger UI by visiting `http://localhost:8000/docs`. To test with cURL:
+```bash
+curl -X POST "http://localhost:8000/redact" -H "accept: application/json" -H "Content-Type: multipart/form-data" -F "file=@Red Herring Prospectus.docx" --output "Redacted_Result.docx"
+```
+
+### Public Deployment (Render, Railway, etc.)
+You can easily deploy this repository to a free hosting provider to get a public link.
+
+**Example for Render.com:**
+1. Create a free Web Service on [Render](https://render.com/).
+2. Connect your GitHub repository.
+3. Set the **Build Command** to: `pip install -r requirements.txt && python -m spacy download en_core_web_sm`
+4. Set the **Start Command** to: `uvicorn api:app --host 0.0.0.0 --port 10000`
+5. Render will give you a public URL (e.g., `https://my-redaction-tool.onrender.com`). People can then send POST requests with their `.docx` files to `https://my-redaction-tool.onrender.com/redact`!
+
 ## Tradeoffs and Observations
 * **Formatting Loss**: Since the script operates at the paragraph level (using `python-docx`), some granular inline styling (like one bolded word within a sentence) might be lost when the paragraph text is rewritten. This is a common tradeoff, as parsing at the `run` level breaks apart contiguous entities and drastically reduces NER performance.
 * **NER False Positives**: `spaCy` might occasionally flag generic nouns as `ORG` (Company Names) depending on capitalization context.
